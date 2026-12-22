@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyCAW — Central Arkansas Water Customer Self-Service Portal Prototype</title>
+  <meta name="description" content="Interactive Customer Self-Service Portal prototype designed for Central Arkansas Water (RFP #26-23) by DynamicDuo LLC." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230369A1'/%3E%3Cpath d='M18 7C18 7 10 15.8 10 21.5C10 25.9 13.6 29.5 18 29.5C22.4 29.5 26 25.9 26 21.5C26 15.8 18 7 18 7Z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Prototype & Assisted-Service Banner -->
+  <div class="proto-topbar" role="region" aria-label="Portal utility bar">
+    <div class="proto-topbar-inner">
+      <div class="proto-left">
+        <span class="badge-live"><span class="dot" aria-hidden="true"></span> RFP #26-23 Interactive Prototype</span>
+        <span class="sync-pill" id="cis-sync-pill" aria-live="polite">Cayenta CIS: Synced 2m ago</span>
+      </div>
+      <div class="proto-right">
+        <span class="emergency-line">24/7 Water Emergency: <a href="tel:5013771239">501-377-1239</a></span>
+        <button type="button" class="top-chip" id="btn-view-as" aria-pressed="false" title="Toggle Staff Assisted-Service View-As Mode (CSS-008)">
+          Staff View-As: Off
+        </button>
+        <button type="button" class="top-chip" id="btn-lang" aria-pressed="false" title="Switch language (CSS-006)">
+          EN / ES
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff View-As Audit Ribbon (hidden until toggled) -->
+  <div class="view-as-ribbon" id="view-as-ribbon" hidden role="status" aria-live="polite">
+    <div class="view-as-inner">
+      <strong>Audited Assisted-Service Mode (CSS-008):</strong>
+      <span>Viewing as CAW CSR (Microsoft Entra ID SSO) — Read-only credential isolation active. Session Audit ID: <code class="mono">AUD-2026-88412</code></span>
+      <button type="button" class="btn-exit-view-as" id="btn-exit-view-as">Exit View-As</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Portal navigation">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#cawGrad)"/>
+            <path d="M18 7C18 7 10 15.8 10 21.5C10 25.9183 13.5817 29.5 18 29.5C22.4183 29.5 26 25.9183 26 21.5C26 15.8 18 7 18 7Z" fill="#FFFFFF" fill-opacity="0.95"/>
+            <path d="M14.5 22.2C14.5 24.1 16 25.6 17.9 25.6" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="cawGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0284C7"/>
+                <stop offset="1" stop-color="#0D9488"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">MyCAW</span>
+          <span class="brand-sub">Central Arkansas Water</span>
+        </div>
+        <button type="button" class="mobile-close-btn" id="btn-close-nav" aria-label="Close navigation menu">&times;</button>
+      </div>
+
+      <!-- Account Switcher (Multi-Property & Delegate Access) -->
+      <div class="account-switcher">
+        <label for="account-select" class="switcher-label" data-i18n="activeAccount">Active Service Account</label>
+        <select id="account-select" class="switcher-select">
+          <option value="res">1842 Riverdale Rd — Little Rock (Residential)</option>
+          <option value="com">410 W Capitol Ave — Little Rock (Commercial Delegate)</option>
+        </select>
+        <div class="account-meta">
+          <span>Acct <strong class="mono" id="sidebar-acct-num">CAW-409182-01</strong></span>
+          <span class="status-dot-text"><span class="dot-ok" aria-hidden="true"></span> Active</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary portal sections">
+        <button type="button" class="nav-item active" data-view="overview" aria-current="page">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span data-i18n="navOverview">Account Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="usage">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+          <span data-i18n="navUsage">Water Usage &amp; AMI</span>
+          <span class="nav-pill warn" id="nav-leak-badge">1 Alert</span>
+        </button>
+        <button type="button" class="nav-item" data-view="billing">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          <span data-i18n="navBilling">Billing &amp; Paymentus</span>
+        </button>
+        <button type="button" class="nav-item" data-view="service">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span data-i18n="navService">Start / Stop / Transfer</span>
+        </button>
+        <button type="button" class="nav-item" data-view="outages">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span data-i18n="navOutages">Outages &amp; Boil Orders</span>
+          <span class="nav-pill info">3 Active</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="water-source-card">
+          <span class="ws-eyebrow">Your Watershed Source</span>
+          <strong>Lake Maumelle &amp; Ozark Point</strong>
+          <p>Serving ~500,000 Central Arkansans across 7 counties. Essential &amp; Exceptional.</p>
+        </div>
+        <div class="proto-credit">
+          Built by <strong>DynamicDuo LLC</strong> for CAW RFP #26-23
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <header class="workspace-header">
+        <div class="header-left">
+          <button type="button" class="mobile-menu-btn" id="btn-open-nav" aria-label="Open navigation menu" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-heading" id="page-heading" data-i18n="overviewHeading">Good afternoon, Jordan</h1>
+            <p class="page-sub" id="page-sub">1842 Riverdale Rd, Little Rock, AR 72202 &bull; Pulaski County &bull; Meter <span class="mono">#AMI-772419</span></p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-secondary" id="btn-quick-receipt">View Current Bill PDF</button>
+          <button type="button" class="btn-primary" id="btn-quick-pay">Pay <span id="header-pay-amt">$64.82</span> Now</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content-area" tabindex="-1">
+        <!-- ================= VIEW 1: ACCOUNT OVERVIEW ================= -->
+        <section id="view-overview" class="portal-view active" aria-labelledby="overview-title">
+          <h2 id="overview-title" class="sr-only">Account Overview</h2>
+
+          <!-- Proactive Leak Alert Banner -->
+          <div class="alert-banner warning" id="overview-leak-banner" role="region" aria-label="Continuous flow leak alert">
+            <div class="alert-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="alert-copy">
+              <strong>Continuous-Flow Leak Alert Detected (AMI Smart Meter)</strong>
+              <p>Constant flow of <span class="mono">6.4 gal/hr</span> detected for 14 consecutive hours between 10:00 PM and 12:00 PM. Estimated extra cost: <span class="mono">~$18.40/mo</span> if unresolved.</p>
+            </div>
+            <div class="alert-actions">
+              <button type="button" class="btn-alert-primary" data-jump="usage">Inspect Hourly Flow</button>
+              <button type="button" class="btn-alert-ghost" id="btn-leak-adj-modal">Leak Adjustment Policy</button>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Current Balance Due</span>
+                <span class="pill-tag due" id="kpi-due-tag">Due Jan 15, 2027</span>
+              </div>
+              <div class="kpi-value mono" id="kpi-balance">$64.82</div>
+              <p class="kpi-foot">AutoPay: <strong id="kpi-autopay-status">Not Enrolled</strong> &bull; Cayenta CIS Verified</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Month-to-Date Usage</span>
+                <span class="pill-tag good" id="kpi-usage-trend">-8% vs. Dec 2025</span>
+              </div>
+              <div class="kpi-value mono" id="kpi-mtd-gal">3,420 <span class="unit">gal</span></div>
+              <p class="kpi-foot">Avg <span class="mono" id="kpi-avg-gal">155 gal/day</span> &bull; Tier 1 Residential Rate</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Billing Cycle Progress</span>
+                <span class="pill-tag neutral">Day 22 of 30</span>
+              </div>
+              <div class="kpi-value mono">73%</div>
+              <div class="progress-track" role="progressbar" aria-valuenow="73" aria-valuemin="0" aria-valuemax="100" aria-label="Billing cycle 73 percent complete">
+                <div class="progress-fill" style="width: 73%;"></div>
+              </div>
+              <p class="kpi-foot">Projected Bill: <strong class="mono" id="kpi-projected">$68.50</strong></p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Service Area Status</span>
+                <span class="pill-tag ok">Normal Pressure</span>
+              </div>
+              <div class="kpi-value">Clear</div>
+              <p class="kpi-foot">No boil orders at your address &bull; <button type="button" class="inline-link" data-jump="outages">3 regional advisories</button></p>
+            </article>
+          </div>
+
+          <!-- Two-Column Dashboard Body -->
+          <div class="two-col">
+            <!-- Mini AMI Telemetry Preview -->
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">7-Day Smart Meter Consumption</h3>
+                  <p class="panel-sub">Hourly AMI telemetry aggregated daily &bull; High-use threshold: <span class="mono" id="mini-threshold-readout">240 gal/day</span></p>
+                </div>
+                <button type="button" class="btn-link" data-jump="usage">Full AMI Analytics &rarr;</button>
+              </div>
+              <div class="mini-chart-wrap" id="overview-mini-chart" role="img" aria-label="7 day water consumption bar chart"></div>
+              <div class="panel-footer-row">
+                <span>Avoid the Peak! Irrigate before 6:00 AM or after 8:00 PM.</span>
+                <span class="mono text-muted">Last meter read: Today, 12:00 PM CST</span>
+              </div>
+            </article>
+
+            <!-- Quick Self-Service Actions & Recent Activity -->
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Quick Self-Service Actions</h3>
+                  <p class="panel-sub">Instant online workflows synced with Cayenta CIS</p>
+                </div>
+              </div>
+              <div class="quick-grid">
+                <button type="button" class="quick-tile" data-jump="billing">
+                  <span class="qt-title">Pay Bill via Paymentus</span>
+                  <span class="qt-sub">ACH ($0 fee) or Card ($1.95)</span>
+                </button>
+                <button type="button" class="quick-tile" data-jump="service">
+                  <span class="qt-title">Start / Stop / Transfer</span>
+                  <span class="qt-sub">7-county online request</span>
+                </button>
+                <button type="button" class="quick-tile" data-jump="usage">
+                  <span class="qt-title">Set High-Use Alert</span>
+                  <span class="qt-sub">Custom gallon threshold</span>
+                </button>
+                <button type="button" class="quick-tile" data-jump="outages">
+                  <span class="qt-title">Outage &amp; Boil Map</span>
+                  <span class="qt-sub">Esri ArcGIS live status</span>
+                </button>
+              </div>
+
+              <h4 class="sub-section-title">Recent Account Activity</h4>
+              <ul class="activity-list" id="activity-list">
+                <li>
+                  <div>
+                    <strong>Monthly Statement Generated (#2026-12)</strong>
+                    <span>Dec 20, 2026 &bull; Paperless PDF Delivered</span>
+                  </div>
+                  <span class="mono amt">$64.82</span>
+                </li>
+                <li>
+                  <div>
+                    <strong>Payment Posted — eCheck / ACH</strong>
+                    <span>Nov 14, 2026 &bull; Paymentus Conf #PMT-88291</span>
+                  </div>
+                  <span class="mono amt paid">-$61.40</span>
+                </li>
+                <li>
+                  <div>
+                    <strong>AMI High-Flow Alert Triggered</strong>
+                    <span>Dec 22, 2026 &bull; SMS &amp; Email Dispatched</span>
+                  </div>
+                  <span class="pill-tag warn">Open</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: WATER USAGE & AMI ================= -->
+        <section id="view-usage" class="portal-view" aria-labelledby="usage-title" hidden>
+          <div class="section-banner">
+            <div>
+              <h2 id="usage-title">Water Usage &amp; AMI Smart Meter Telemetry</h2>
+              <p>Inspect hourly, daily, weekly, monthly, and billing-cycle consumption, compare prior periods, and configure leak alerts (CSS-020 to CSS-029).</p>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-export-csv">Export Usage CSV</button>
+          </div>
+
+          <article class="panel">
+            <div class="chart-toolbar">
+              <div class="segmented-control" role="group" aria-label="Usage time granularity">
+                <button type="button" class="seg-btn active" data-granularity="hourly" aria-pressed="true">Hourly (24h)</button>
+                <button type="button" class="seg-btn" data-granularity="daily" aria-pressed="false">Daily (14d)</button>
+                <button type="button" class="seg-btn" data-granularity="weekly" aria-pressed="false">Weekly (8w)</button>
+                <button type="button" class="seg-btn" data-granularity="monthly" aria-pressed="false">Monthly (12m)</button>
+              </div>
+              <div class="chart-toggles">
+                <label class="toggle-check">
+                  <input type="checkbox" id="chk-benchmark" checked />
+                  <span>Compare Prior Period</span>
+                </label>
+                <label class="toggle-check">
+                  <input type="checkbox" id="chk-threshold-line" checked />
+                  <span>Show Alert Threshold</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="ami-chart-container" id="ami-main-chart" role="img" aria-label="Interactive AMI water usage telemetry chart"></div>
+
+            <div class="chart-inspector" id="chart-inspector" aria-live="polite">
+              Hover or focus any bar above to inspect exact gallons, prior-period delta, and continuous-flow status.
+            </div>
+          </article>
+
+          <div class="two-col">
+            <!-- Customer-Defined Threshold Control (CSS-023) -->
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Custom High-Use Alert Threshold</h3>
+                  <p class="panel-sub">Receive proactive notifications before your bill spikes</p>
+                </div>
+              </div>
+              <form id="threshold-form" class="stack-form">
+                <div class="form-row">
+                  <label for="threshold-slider">Daily Usage Warning Level: <strong class="mono" id="threshold-val-label">240 gal/day</strong></label>
+                  <input type="range" id="threshold-slider" min="100" max="600" step="10" value="240" />
+                  <div class="range-labels mono"><span>100 gal</span><span>350 gal</span><span>600 gal</span></div>
+                </div>
+                <fieldset class="checkbox-fieldset">
+                  <legend>Alert Delivery Channels</legend>
+                  <label class="toggle-check"><input type="checkbox" id="alert-sms" checked /> SMS Text Message ((501) 555-0194)</label>
+                  <label class="toggle-check"><input type="checkbox" id="alert-email" checked /> Email (jordan.miller@example.com)</label>
+                  <label class="toggle-check"><input type="checkbox" id="alert-push" /> Portal Push Notification</label>
+                </fieldset>
+                <div class="form-actions">
+                  <button type="submit" class="btn-primary">Save Alert Rule</button>
+                  <span class="save-feedback" id="threshold-feedback" role="status" aria-live="polite"></span>
+                </div>
+              </form>
+            </article>
+
+            <!-- Continuous-Flow Diagnostic & Leak Adjustment -->
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Continuous-Flow Leak Diagnostic</h3>
+                  <p class="panel-sub">Automated AMI anomaly detection</p>
+                </div>
+                <span class="pill-tag warn">Active Anomaly</span>
+              </div>
+              <dl class="diag-list">
+                <div><dt>Detected Pattern</dt><dd class="mono">6.4 gal/hr steady baseline (14 hrs)</dd></div>
+                <div><dt>Likely Cause</dt><dd>Running toilet flapper or weeping irrigation valve</dd></div>
+                <div><dt>Overnight Minimum</dt><dd class="mono">6.2 gal/hr (Expected: 0.0 gal/hr)</dd></div>
+                <div><dt>Leak Adjustment Eligible?</dt><dd><strong>Yes</strong> — 1 adjustment per 12 months with repair receipt</dd></div>
+              </dl>
+              <div class="diag-actions">
+                <button type="button" class="btn-secondary" id="btn-mark-checked">I Fixed the Leak — Re-Check in 6h</button>
+                <button type="button" class="btn-link" id="btn-open-leak-policy">Start Leak Adjustment Request &rarr;</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: BILLING & PAYMENTUS ================= -->
+        <section id="view-billing" class="portal-view" aria-labelledby="billing-title" hidden>
+          <div class="section-banner">
+            <div>
+              <h2 id="billing-title">Billing, Paymentus Checkout &amp; Payment Plans</h2>
+              <p>Seamless CAW-branded Paymentus integration with upfront fee disclosure, AutoPay, Paperless preferences, and installment plans (CSS-010 to CSS-019).</p>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-view-statement">Download Statement PDF</button>
+          </div>
+
+          <div class="two-col">
+            <!-- Paymentus Seamless Checkout Card -->
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Make a Payment (Paymentus Embedded)</h3>
+                  <p class="panel-sub">PCI-DSS tokenized session &bull; Real-time Cayenta CIS posting</p>
+                </div>
+                <span class="pill-tag ok">TLS 1.3 &bull; PCI Validated</span>
+              </div>
+
+              <form id="payment-form" class="stack-form">
+                <div class="form-row">
+                  <label for="pay-amount">Payment Amount (USD)</label>
+                  <div class="input-prefix">
+                    <span>$</span>
+                    <input type="number" id="pay-amount" step="0.01" min="1" value="64.82" required class="mono" />
+                  </div>
+                </div>
+
+                <fieldset class="radio-fieldset">
+                  <legend>Select Payment Method</legend>
+                  <label class="method-card selected" id="method-ach-card">
+                    <input type="radio" name="payMethod" value="ach" checked />
+                    <div>
+                      <strong>Bank Account (eCheck / ACH)</strong>
+                      <span>Routing ••••4821 &bull; Checking ••••9034</span>
+                    </div>
+                    <span class="fee-pill free">$0.00 Fee</span>
+                  </label>
+                  <label class="method-card" id="method-card-card">
+                    <input type="radio" name="payMethod" value="card" />
+                    <div>
+                      <strong>Credit / Debit Card (Visa, Mastercard, Discover)</strong>
+                      <span>Instant Paymentus authorization</span>
+                    </div>
+                    <span class="fee-pill">$1.95 Fee</span>
+                  </label>
+                </fieldset>
+
+                <!-- Mandatory Fee Disclosure & Acceptance (CSS-010) -->
+                <div class="fee-disclosure-box">
+                  <div class="fee-row"><span>Water &amp; Utility Payment</span><span class="mono" id="sum-base">$64.82</span></div>
+                  <div class="fee-row"><span>Paymentus Convenience Fee</span><span class="mono" id="sum-fee">$0.00</span></div>
+                  <div class="fee-row total"><span>Total Authorized Charge</span><span class="mono" id="sum-total">$64.82</span></div>
+                  <label class="toggle-check fee-accept">
+                    <input type="checkbox" id="chk-fee-accept" required />
+                    <span>I acknowledge the disclosed convenience fee above and authorize Paymentus to process this payment for my Central Arkansas Water account. (Acceptance timestamp logged per CSS-010.)</span>
+                  </label>
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Authorize Payment</button>
+                <div id="payment-receipt-box" class="receipt-box" hidden role="status" aria-live="polite"></div>
+              </form>
+            </article>
+
+            <!-- Bill Breakdown, AutoPay & Payment Plan Calculator -->
+            <div class="stack-col">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3 class="panel-title">Current Statement Breakdown</h3>
+                    <p class="panel-sub">Cycle: Nov 20 – Dec 20, 2026 &bull; Metered Use: 4,200 gal (5.6 CCF)</p>
+                  </div>
+                </div>
+                <table class="data-table">
+                  <thead>
+                    <tr><th scope="col">Charge Item</th><th scope="col" class="num">Amount</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Base Service Availability (5/8" Meter)</td><td class="num mono">$14.95</td></tr>
+                    <tr><td>Tier 1 Water Consumption (4,200 gal)</td><td class="num mono">$18.42</td></tr>
+                    <tr><td>Watershed Protection Fee (Lake Maumelle)</td><td class="num mono">$2.25</td></tr>
+                    <tr><td>Little Rock Wastewater (Billed by CAW)</td><td class="num mono">$26.10</td></tr>
+                    <tr><td>State &amp; Local Taxes / Safe Drinking Water Fee</td><td class="num mono">$3.10</td></tr>
+                    <tr class="total-row"><td>Total Current Charges</td><td class="num mono" id="tbl-total">$64.82</td></tr>
+                  </tbody>
+                </table>
+
+                <div class="pref-switches">
+                  <label class="switch-row">
+                    <span><strong>AutoPay Enrollment</strong><small>Draft balance automatically on due date</small></span>
+                    <input type="checkbox" id="toggle-autopay" />
+                  </label>
+                  <label class="switch-row">
+                    <span><strong>Paperless e-Billing</strong><small>Accessible PDF statements via email</small></span>
+                    <input type="checkbox" id="toggle-paperless" checked />
+                  </label>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3 class="panel-title">Payment Plan Estimator</h3>
+                    <p class="panel-sub">Split an eligible balance into predictable monthly installments</p>
+                  </div>
+                </div>
+                <div class="plan-controls">
+                  <label for="plan-months">Installment Term:</label>
+                  <select id="plan-months" class="inline-select">
+                    <option value="3">3 Monthly Installments (0% Interest)</option>
+                    <option value="6">6 Monthly Installments (0% Interest)</option>
+                    <option value="12">12 Monthly Installments (0% Interest)</option>
+                  </select>
+                </div>
+                <div class="plan-preview" id="plan-preview">
+                  <span>Estimated Monthly Installment:</span>
+                  <strong class="mono" id="plan-monthly-amt">$21.61 / mo</strong>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: START / STOP / TRANSFER SERVICE ================= -->
+        <section id="view-service" class="portal-view" aria-labelledby="service-title" hidden>
+          <div class="section-banner">
+            <div>
+              <h2 id="service-title">Start, Stop, or Transfer Water Service</h2>
+              <p>Guided digital workflow with 7-county address validation, document upload, and real-time Cayenta service order creation.</p>
+            </div>
+          </div>
+
+          <article class="panel">
+            <form id="service-form" class="wizard-form">
+              <div class="wizard-grid">
+                <div class="form-row">
+                  <label for="svc-type">Request Type</label>
+                  <select id="svc-type" required>
+                    <option value="start">Start New Water Service</option>
+                    <option value="transfer">Transfer Service to New CAW Address</option>
+                    <option value="stop">Stop / Disconnect Service</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="svc-county">Service County</label>
+                  <select id="svc-county" required>
+                    <option value="Pulaski">Pulaski County (Little Rock / NLR / Maumelle / Sherwood)</option>
+                    <option value="Saline">Saline County (Bryant / Alexander)</option>
+                    <option value="Lonoke">Lonoke County (Cabot / Ward)</option>
+                    <option value="Faulkner">Faulkner County</option>
+                    <option value="Grant">Grant County</option>
+                    <option value="Perry">Perry County</option>
+                    <option value="White">White County</option>
+                  </select>
+                </div>
+                <div class="form-row full">
+                  <label for="svc-address">Service Street Address</label>
+                  <input type="text" id="svc-address" placeholder="e.g., 2415 Cantrell Rd, Little Rock, AR 72202" required />
+                </div>
+                <div class="form-row">
+                  <label for="svc-date">Requested Effective Date</label>
+                  <input type="date" id="svc-date" value="2027-01-04" required />
+                </div>
+                <div class="form-row">
+                  <label for="svc-doc">Proof of Occupancy (Lease / Closing Disclosure)</label>
+                  <input type="file" id="svc-doc" accept=".pdf,.jpg,.jpeg,.png" />
+                </div>
+              </div>
+
+              <div class="service-summary-bar">
+                <div>
+                  <strong>Estimated Service Activation Fee:</strong> <span class="mono" id="svc-fee-est">$25.00</span> (billed on first statement)
+                </div>
+                <button type="submit" class="btn-primary">Submit Service Request to Cayenta</button>
+              </div>
+              <div id="service-confirmation" class="receipt-box" hidden role="status" aria-live="polite"></div>
+            </form>
+          </article>
+        </section>
+
+        <!-- ================= VIEW 5: OUTAGES, BOIL ORDERS & ALERTS ================= -->
+        <section id="view-outages" class="portal-view" aria-labelledby="outages-title" hidden>
+          <div class="section-banner">
+            <div>
+              <h2 id="outages-title">Outage Map, Boil Water Advisories &amp; Notifications</h2>
+              <p>Live Esri ArcGIS-integrated service alerts across Central Arkansas Water's 7-county footprint.</p>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Central Arkansas Live Service Map</h3>
+                  <p class="panel-sub">Click any active marker for crew ETA and affected boundaries</p>
+                </div>
+                <span class="pill-tag info">Esri ArcGIS Sync</span>
+              </div>
+
+              <div class="map-canvas" role="region" aria-label="Interactive Central Arkansas Water outage map">
+                <svg viewBox="0 0 600 340" class="caw-svg-map" aria-hidden="true">
+                  <!-- Background & River -->
+                  <rect width="600" height="340" rx="12" fill="#E6F2F8"/>
+                  <path d="M0 155 Q130 135 240 165 T470 185 T600 220" stroke="#7DD3FC" stroke-width="24" fill="none" stroke-linecap="round"/>
+                  <path d="M0 155 Q130 135 240 165 T470 185 T600 220" stroke="#38BDF8" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.6"/>
+                  <!-- Lake Maumelle -->
+                  <ellipse cx="95" cy="105" rx="58" ry="24" transform="rotate(-12 95 105)" fill="#0284C7" opacity="0.28"/>
+                  <text x="62" y="109" font-size="11" fill="#0369A1" font-weight="600" font-family="Plus Jakarta Sans">Lake Maumelle</text>
+                  <!-- Highways -->
+                  <path d="M60 280 L280 185 L540 90" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="6 4" fill="none"/>
+                  <path d="M235 30 L285 185 L325 320" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="6 4" fill="none"/>
+                  <!-- City Labels -->
+                  <text x="275" y="198" font-size="13" fill="#0F172A" font-weight="700" font-family="Plus Jakarta Sans">Little Rock</text>
+                  <text x="288" y="148" font-size="12" fill="#334155" font-weight="600" font-family="Plus Jakarta Sans">North Little Rock</text>
+                  <text x="165" y="128" font-size="11" fill="#334155" font-weight="600" font-family="Plus Jakarta Sans">Maumelle</text>
+                  <text x="385" y="112" font-size="11" fill="#334155" font-weight="600" font-family="Plus Jakarta Sans">Sherwood</text>
+                  <text x="130" y="275" font-size="11" fill="#334155" font-weight="600" font-family="Plus Jakarta Sans">Bryant / Saline</text>
+                  <text x="480" y="75" font-size="11" fill="#334155" font-weight="600" font-family="Plus Jakarta Sans">Cabot / Lonoke</text>
+                  <!-- Customer Home Pin -->
+                  <circle cx="255" cy="182" r="7" fill="#059669" stroke="#FFFFFF" stroke-width="2.5"/>
+                  <text x="206" y="170" font-size="10" fill="#047857" font-weight="700" font-family="Plus Jakarta Sans">Your Address</text>
+                </svg>
+
+                <!-- Accessible Interactive Map Pins -->
+                <button type="button" class="map-pin boil" style="left: 55%; top: 38%;" data-incident="inc-1" aria-label="Boil Water Advisory: North Little Rock Levy District">
+                  <span>!</span>
+                </button>
+                <button type="button" class="map-pin repair" style="left: 34%; top: 68%;" data-incident="inc-2" aria-label="Main Break Repair: Southwest Little Rock Baseline Rd">
+                  <span>R</span>
+                </button>
+                <button type="button" class="map-pin planned" style="left: 72%; top: 30%;" data-incident="inc-3" aria-label="Planned Hydrant Flushing: Sherwood Kiehl Ave">
+                  <span>P</span>
+                </button>
+              </div>
+
+              <div class="map-legend">
+                <span><i class="leg-dot boil"></i> Boil Water Advisory</span>
+                <span><i class="leg-dot repair"></i> Main Repair</span>
+                <span><i class="leg-dot planned"></i> Planned Maintenance</span>
+                <span><i class="leg-dot home"></i> Your Service Address</span>
+              </div>
+            </article>
+
+            <div class="stack-col">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3 class="panel-title">Incident Details</h3>
+                    <p class="panel-sub">Select a marker on the map or list below</p>
+                  </div>
+                </div>
+                <div id="incident-detail-box" class="incident-detail" aria-live="polite">
+                  <div class="inc-head">
+                    <span class="pill-tag boil">Boil Water Advisory</span>
+                    <span class="mono text-muted">ID: CAW-BWA-104</span>
+                  </div>
+                  <h4>North Little Rock — Levy District (Camp Robinson Rd)</h4>
+                  <p>Precautionary boil order issued following 8" main valve replacement. Affecting ~142 connections. Water quality lab samples collected; anticipated lift: <strong>Dec 23, 2026 at 2:00 PM CST</strong>.</p>
+                </div>
+
+                <div class="incident-list">
+                  <button type="button" class="inc-row active" data-incident="inc-1">
+                    <strong>Boil Order — NLR Levy District</strong>
+                    <span>142 connections &bull; Est. lift Dec 23</span>
+                  </button>
+                  <button type="button" class="inc-row" data-incident="inc-2">
+                    <strong>Main Repair — SW Little Rock (Baseline Rd)</strong>
+                    <span>Crew on site &bull; Est. restore 4:30 PM CST</span>
+                  </button>
+                  <button type="button" class="inc-row" data-incident="inc-3">
+                    <strong>Planned Flushing — Sherwood (Kiehl Ave)</strong>
+                    <span>Low pressure possible 1:00–3:30 PM</span>
+                  </button>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3 class="panel-title">Address Advisory Check</h3>
+                    <p class="panel-sub">Verify whether any CAW address is inside an active zone</p>
+                  </div>
+                </div>
+                <form id="advisory-check-form" class="inline-form">
+                  <label for="adv-addr" class="sr-only">Enter Central Arkansas street address</label>
+                  <input type="text" id="adv-addr" placeholder="Enter street address (e.g., 1842 Riverdale Rd)" required />
+                  <button type="submit" class="btn-primary">Check</button>
+                </form>
+                <div id="advisory-result" class="advisory-result" aria-live="polite"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Accessible Modal (Statement PDF Preview / Leak Adjustment Policy) -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">Accessible Bill Statement</h2>
+        <button type="button" class="modal-close" id="btn-modal-close" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btn-modal-dismiss">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
