@@ -989,7 +989,6 @@
   applyLanguage();
 })();
 
-
 // --- Quality-bar polish: keyboard tabs, accessible form validation, dialog focus trap ---
 (function initRfpQualityPolish() {
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tablist"] [role="tab"]'));
@@ -1004,6 +1003,7 @@
     });
   });
 
+  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   document.querySelectorAll('form').forEach(function (form) {
     if (form.querySelector('[required]') && !form.hasAttribute('data-qb-bound')) {
       form.setAttribute('novalidate', '');
@@ -1022,12 +1022,12 @@
         req.forEach(function (field) {
           field.removeAttribute('aria-invalid');
           var val = (field.value || '').trim();
-          var invalid = !val || (field.type === 'email' && !/^[^s@]+@[^s@]+.[^s@]+$/.test(val));
+          var invalid = !val || (field.type === 'email' && !emailRe.test(val));
           if (invalid) {
             field.setAttribute('aria-invalid', 'true');
             var errId = (field.id || 'f') + '-err';
             var lbl = field.id ? form.querySelector('label[for="' + field.id + '"]') : null;
-            var name = lbl ? lbl.textContent.replace(/*/g, '').trim() : (field.name || (isEs ? 'Este campo' : 'This field'));
+            var name = lbl ? lbl.textContent.replace(/\*/g, '').trim() : (field.name || (isEs ? 'Este campo' : 'This field'));
             var msg = isEs ? (name + ' es obligatorio.') : (name + ' is required.');
             var sp = document.createElement('span');
             sp.id = errId; sp.className = 'field-error-msg'; sp.textContent = msg;
